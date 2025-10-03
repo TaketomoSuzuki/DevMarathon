@@ -9,10 +9,62 @@
 </head>
 <body>
     <div class="container mt-5">
-        <!-- ここにHTMLを書く -->
+        <h2>入力内容の確認</h2>
+            <p>会社名：<span id="company_name"></span></p>
+            <p>業種：<span id="industry"></span></p>
+            <p>連絡先：<span id="contact"></span></p>
+            <p>住所：<span id="location"></span></p>
+  <button id="submit">登録する</button>
+
     </div>
     <script type="module">
-        <!-- ここにJSを書く -->
+        import config from "../config.js";
+        const params = new URLSearchParams(window.location.search);
+        document.getElementById("company_name").textContent = params.get("companyName");
+        document.getElementById("industry").textContent = params.get("industry");
+        document.getElementById("contact").textContent = params.get("contact");
+        document.getElementById("location").textContent = params.get("location");
+
+    //     document.getElementById("submit").addEventListener("click", () => {
+    //         fetch("/add-customer", {
+    //         method: "POST",
+    //         headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    //         body: params.toString()
+    //     }).then(res => res.json())
+    //         .then(data => {
+    //             if (data.success) {
+    //             window.location.href = "/customer/list.html";
+    //             } else {
+    //             alert("保存に失敗しました");
+    //             }
+    //     });
+    // });
+    
+
+    document.getElementById('submit').addEventListener('click', () => {
+        const params = new URLSearchParams(window.location.search);
+
+        
+        fetch(config.apiUrl + '/add-customer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: params.toString()
+        }).then(res => {
+            if (!res.ok) throw new Error("登録に失敗しました");
+            return res.json();
+        }).then(data => {
+            if (data.success) {
+                alert("顧客情報が正常に保存されました。");
+                window.location.href = "/customer/list.html";
+            } else {
+                alert("保存に失敗しました。");
+            }
+        }).catch(error => {
+            console.error("Error:", error);
+            alert("通信エラーが発生しました");
+  });
+});
+
     </script>
     <!-- BootstrapのJavaScriptの読み込み -->
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
